@@ -951,9 +951,15 @@ if ( ! class_exists( 'DBCM_Scanner' ) ) {
 		}
 
 		/**
-		 * Fallback per Google Fonts: se gli style enqueued contengono
-		 * fonts.googleapis.com il flag viene impostato anche se la
-		 * scansione HTTP non ha catturato l'header.
+		 * Fallback per Google Fonts: se uno stile registrato da tema o plugin
+		 * punta a fonts.googleapis.com il flag viene impostato anche se la
+		 * scansione HTTP non ha catturato il riferimento.
+		 *
+		 * 3.9.2: esclusi gli stili di default di WordPress. Il core registra
+		 * sempre "open-sans" (admin) e "wp-editor-font" (editor) da
+		 * fonts.googleapis.com: contarli segnalava Google Fonts su qualunque
+		 * sito, anche con un front-end che non li carica, e la Cookie Policy
+		 * dichiarava un trasferimento a Google inesistente.
 		 */
 		private static function detect_google_fonts_from_styles() {
 			if ( get_option( 'dbcm_google_fonts_detected', false ) ) {
@@ -963,13 +969,39 @@ if ( ! class_exists( 'DBCM_Scanner' ) ) {
 			if ( ! ( $wp_styles instanceof WP_Styles ) ) {
 				return;
 			}
-			foreach ( $wp_styles->registered as $style ) {
-				$src = isset( $style->src ) ? (string) $style->src : '';
-				if ( false !== stripos( $src, 'fonts.googleapis.com' ) ) {
-					update_option( 'dbcm_google_fonts_detected', true );
-					return;
-				}
+			/**
+			 * Handle di stile da non considerare nel rilevamento di Google Fonts
+			 * (default: gli stili registrati dal core di WordPress).
+			 *
+			 * @since 3.9.2
+			 * @param string[] $handles
+			 */
+			$ignore = (array) apply_filters( 'dbcm_google_fonts_ignore_handles', self::core_style_handles() );
+			if ( DBCM_Style_Scan::google_fonts_handles( $wp_styles->registered, $ignore ) ) {
+				update_option( 'dbcm_google_fonts_detected', true );
 			}
+		}
+
+		/**
+		 * Handle degli stili di default del core (wp_default_styles()), letti
+		 * da un registro pulito: niente lista scritta a mano da tenere allineata
+		 * alle versioni di WordPress.
+		 *
+		 * @since 3.9.2
+		 * @return string[]
+		 */
+		private static function core_style_handles() {
+			static $handles = null;
+			if ( null !== $handles ) {
+				return $handles;
+			}
+			$handles = array();
+			if ( class_exists( 'WP_Styles' ) && function_exists( 'wp_default_styles' ) ) {
+				$core = new WP_Styles();
+				wp_default_styles( $core );
+				$handles = array_keys( $core->registered );
+			}
+			return $handles;
 		}
 
 		/**

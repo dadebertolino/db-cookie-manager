@@ -360,6 +360,7 @@ require_once DBCM_TEST_ROOT . '/inc/class-consent-signals.php';
 require_once DBCM_TEST_ROOT . '/inc/class-policy-generator.php';
 require_once DBCM_TEST_ROOT . '/inc/class-blocker.php';
 require_once DBCM_TEST_ROOT . '/inc/class-meta-pixel.php';
+require_once DBCM_TEST_ROOT . '/inc/class-style-scan.php';
 
 // Autoload Composer per PHPUnit.
 require_once DBCM_TEST_ROOT . '/vendor/autoload.php';
