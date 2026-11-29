@@ -141,6 +141,7 @@ In GTM: trigger *Evento personalizzato* `dbcm_consent_update`, con le variabili 
 | `dbcm_should_render_banner`   | filter  | Default `true` — sopprimi il banner su pagine specifiche  |
 | `dbcm_banner_translations`    | filter  | Aggiungi/sovrascrivi traduzioni                           |
 | `dbcm_visitor_country_code`   | filter  | Fornisci il codice paese ISO-3166 alpha-2                 |
+| `dbcm_google_fonts_ignore_handles` | filter | _(3.9.2)_ Handle di stile esclusi dal rilevamento di Google Fonts dello scanner (default: stili del core) |
 | `dbcm_eu_country_codes`       | filter  | Personalizza la lista paesi UE/EEA per il geo-targeting   |
 | `dbcm_banner_inline_css`      | filter  | _(3.8.0)_ CSS inline generato da colori, tema auto e CSS personalizzato |
 
@@ -349,6 +350,11 @@ Cookie scritti dal plugin:
 ---
 
 ### Changelog
+
+#### 3.9.2 — Scanner: niente più Google Fonts “fantasma” _(2026)_
+
+- Lo scanner segnalava **Google Fonts su qualunque sito**: il controllo di riserva sugli stili registrati contava anche `open-sans` e `wp-editor-font`, che il core di WordPress registra sempre da `fonts.googleapis.com` per admin ed editor. La Cookie Policy dichiarava così un trasferimento a Google anche con un front-end che non carica nessun font remoto. Ora gli stili di default del core sono esclusi (ricavati da `wp_default_styles()`, senza liste scritte a mano); restano rilevati gli stili di temi e plugin che usano Google Fonts, anche da `fonts.gstatic.com`.
+- Nuovo filtro `dbcm_google_fonts_ignore_handles` per escludere altri handle. Logica in `DBCM_Style_Scan::google_fonts_handles()`, coperta da test unit.
 
 #### 3.9.1 — Export CSV su PHP 8.4, WordPress 6.0+ _(2026)_
 
@@ -763,6 +769,7 @@ Google Tag Manager event *(3.9.0)*: with Consent Mode on, or when a `dataLayer` 
 | `dbcm_should_render_banner`   | filter  | Default `true` — suppress banner on specific pages        |
 | `dbcm_banner_translations`    | filter  | Add/override translations                                 |
 | `dbcm_visitor_country_code`   | filter  | Supply ISO-3166 alpha-2 country code from MaxMind/GeoIP   |
+| `dbcm_google_fonts_ignore_handles` | filter | _(3.9.2)_ Style handles excluded from the scanner's Google Fonts detection (default: core styles) |
 | `dbcm_eu_country_codes`       | filter  | Customise EU/EEA country list for geo-targeting           |
 
 #### Consent
@@ -938,6 +945,11 @@ Cookies written by the plugin:
 ---
 
 ### Changelog
+
+#### 3.9.2 — Scanner: no more “phantom” Google Fonts _(2026)_
+
+- The scanner reported **Google Fonts on every site**: the fallback check on registered styles also counted `open-sans` and `wp-editor-font`, which WordPress core always registers from `fonts.googleapis.com` for the admin and the editor, so the Cookie Policy declared a transfer to Google even when the front end loads no remote font. Core default styles are now excluded (read from `wp_default_styles()`, no hand-written list); theme and plugin styles using Google Fonts, including `fonts.gstatic.com`, are still detected.
+- New filter `dbcm_google_fonts_ignore_handles` to exclude other handles. Logic in `DBCM_Style_Scan::google_fonts_handles()`, covered by unit tests.
 
 #### 3.9.1 — CSV export on PHP 8.4, WordPress 6.0+ _(2026)_
 
